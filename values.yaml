@@ -24,7 +24,9 @@ serviceAccount:
   name: ""
 
 podAnnotations: {}
-
+ # prometheus.io/path: /actuator/prometheus
+ # prometheus.io/port: "8080"
+ # prometheus.io/scrape: "true"
 podSecurityContext: {}
   # fsGroup: 2000
 
@@ -37,8 +39,13 @@ securityContext: {}
   # runAsUser: 1000
 
 service:
+  create: false
   type: ClusterIP
-  port: 80
+  ports: []
+  # - name: cluster
+  #   port: 80
+  #   protocol: TCP
+  #   targetPort: 8080
 
 ingress:
   enabled: false
@@ -67,16 +74,25 @@ resources: {}
   # requests:
   #   cpu: 100m
   #   memory: 128Mi
+readiness: {}
+liveness: {}
+
+skywalking_agent:
+  enabled: true
+
 
 autoscaling:
   enabled: false
   minReplicas: 1
   maxReplicas: 100
   targetCPUUtilizationPercentage: 80
-  # targetMemoryUtilizationPercentage: 80
 
 nodeSelector: {}
 
 tolerations: []
 
 affinity: {}
+
+secretPath: ""
+
+configMapPath: ""

@@ -27,26 +27,70 @@ spec:
       serviceAccountName: {{ include "deployment-chart.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.skywalking_agent.enabled -}}
+      initContainers:
+      - command:
+        - cp
+        - -rf
+        - /skywalking
+        - /data
+        image: "{{ .Values.skywalking_agent.image }}"
+        imagePullPolicy: IfNotPresent
+        name: skywalking-agent
+        volumeMounts:
+        - mountPath: /data/
+          name: skywalking-agent-volume
+      {{- end }}
       containers:
-        - name: {{ .Chart.Name }}
-          securityContext:
-            {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          ports:
-            - name: http
-              containerPort: {{ .Values.service.port }}
-              protocol: TCP
-          livenessProbe:
-            httpGet:
-              path: /
-              port: http
-          readinessProbe:
-            httpGet:
-              path: /
-              port: http
-          resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+      - name: {{ include "deployment-chart.fullname" . }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 12 }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        envFrom:
+        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-e-*.yaml") }}
+        - secretRef:
+            name: {{ include "deployment-chart.fullname" . }}-e
+            optional: false
+        {{- end -}}
+        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-e-*.yaml") }}
+        - prefix: ''
+          configMapRef:
+            name: {{ include "deployment-chart.fullname" . }}-e
+            optional: false
+        {{- end -}}
+
+        ports:
+        {{- with .Values.service.ports }}
+        {{- range $val := .Values.service.ports }}
+        - name: {{ $val.name | quote }}
+          containerPort: {{ $val.targetPort }}
+          protocol: {{ $val.protocol | quote }}
+        {{- end }}
+        {{- end }}
+        livenessProbe:
+        {{- with .Values.liveness }}
+          {{- toYaml .Values.liveness | nindent 12 }}
+        {{ end }}
+        readinessProbe:
+        {{- with .Values.readiness }}
+          {{- toYaml .Values.readiness | nindent 12 }}
+        {{ end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+        volumeMounts:
+        {{- with .Values.skywalking_agent.enabled -}}
+        - mountPath: /data/skywalking-agent
+          name: skywalking-agent
+        {{- end }}
+        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-v-*.yaml") }}
+        - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
+          name: {{ template "deployment-chart.fullname" . }}-configmap
+        {{- end -}}
+        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-v-*.yaml") }}
+        - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
+          name: {{ template "deployment-chart.fullname" . }}-configmap
+        {{- end -}}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -59,3 +103,18 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-v-*.yaml") }}
+        - name: {{ template "deployment-chart.fullname" . }}-configmap
+          configMap:
+            name: {{ template "deployment-chart.fullname" . }}-v
+        {{- end }}
+        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-v-*.yaml") }}
+        - name: {{ template "deployment-chart.fullname" . }}-secret
+          secret:
+            secretName: {{ template "deployment-chart.fullname" . }}-v
+        {{- end }}
+        {{- with .Values.skywalking_agent.enabled -}}
+        - emptyDir: {}
+          name: skywalking-agent
+        {{- end }}

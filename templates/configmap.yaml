@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "deployment-chart.fullname" . }}-v
+  labels:
+    {{- include "deployment-chart.labels" . | nindent 4 }}
+data:
+{{ (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-v-*.yaml").AsConfig | indent 2 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "deployment-chart.fullname" . }}-e
+  labels:
+    {{- include "deployment-chart.labels" . | nindent 4 }}
+data:
+{{ (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-e-*.yaml").AsConfig | indent 2 }}
