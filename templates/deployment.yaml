@@ -48,12 +48,14 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         envFrom:
-        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-e-*.yaml") }}
+        {{- $sec_path := printf "files/secrets/%s-env*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $sec_path) }}
         - secretRef:
             name: {{ include "deployment-chart.fullname" . }}-env
             optional: false
         {{- end -}}
-        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-e-*.yaml") }}
+        {{- $cm_path := printf "files/configmap/%s-env*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $cm_path") }}
         - prefix: ''
           configMapRef:
             name: {{ include "deployment-chart.fullname" . }}-env
@@ -83,11 +85,13 @@ spec:
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
-        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-vol-*.yaml") }}
+        {{- $cm_path_vol := printf "files/configmap/%s-vol*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $cm_path_vol") }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
-        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-vol-*.yaml") }}
+        {{- $sec_path_vol := printf "files/secrets/%s-vol*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
@@ -104,12 +108,12 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-vol-*.yaml") }}
+        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-vol.yaml") }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-vol-*.yaml") }}
+        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-vol.yaml") }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:
             secretName: {{ template "deployment-chart.fullname" . }}-vol
