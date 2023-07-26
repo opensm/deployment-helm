@@ -34,7 +34,7 @@ spec:
         - -rf
         - /skywalking
         - /data
-        image: "{{ required "A valid .Values.skywalking_agent.image entry required!" .Values.skywalking_agent.image | default ""}}"
+        image: {{ required "A valid .Values.skywalking_agent.image entry required!" .Values.skywalking_agent.image | default ""}}
         imagePullPolicy: IfNotPresent
         name: skywalking-agent
         volumeMounts:
@@ -45,7 +45,7 @@ spec:
       - name: {{ include "deployment-chart.fullname" . }}
         securityContext:
           {{- toYaml .Values.securityContext | nindent 12 }}
-        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         envFrom:
         {{- $sec_path := include "deployment-secret-env-rexp" . -}}
