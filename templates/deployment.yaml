@@ -48,13 +48,13 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         envFrom:
-        {{- $sec_path := printf "files/secrets/%s-env*.yaml" deployment-chart.fullname }}
+        {{- $sec_path := printf "files/secrets/%sEnv*.yaml" deployment-chart.fullname }}
         {{- if (.Files.Glob $sec_path) }}
         - secretRef:
             name: {{ include "deployment-chart.fullname" . }}-env
             optional: false
         {{- end -}}
-        {{- $cm_path := printf "files/configmap/%s-env*.yaml" deployment-chart.fullname }}
+        {{- $cm_path := printf "files/configmap/%sEnv*.yaml" deployment-chart.fullname }}
         {{- if (.Files.Glob $cm_path") }}
         - prefix: ''
           configMapRef:
