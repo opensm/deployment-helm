@@ -78,7 +78,7 @@ spec:
           name: skywalking-agent
         {{- end }}
         {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
-        {{- if (.Files.Glob $cm_path_vol") }}
+        {{- if (.Files.Glob $cm_path_vol ) }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
