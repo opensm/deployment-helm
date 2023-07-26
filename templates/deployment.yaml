@@ -48,7 +48,7 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         envFrom:
-        {{- $sec_path := include "deployment-secret-env-rexp" . }}
+        {{- $sec_path := include "deployment-secret-env-rexp" . -}}
         {{- if (.Files.Glob $sec_path) }}
         - secretRef:
             name: {{ include "deployment-chart.fullname" . }}-env
@@ -100,13 +100,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . }}
+        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
         {{- if (.Files.Glob $cm_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . }}
+        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
         {{- if (.Files.Glob $sec_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:
