@@ -48,20 +48,12 @@ spec:
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         envFrom:
-        {{- $sec_path := printf "files/secrets/%sEnv*.yaml" deployment-chart.fullname }}
+        {{- $sec_path := include "deployment-secret-env-rexp" . }}
         {{- if (.Files.Glob $sec_path) }}
         - secretRef:
             name: {{ include "deployment-chart.fullname" . }}-env
             optional: false
         {{- end -}}
-        {{- $cm_path := printf "files/configmap/%sEnv*.yaml" deployment-chart.fullname }}
-        {{- if (.Files.Glob $cm_path") }}
-        - prefix: ''
-          configMapRef:
-            name: {{ include "deployment-chart.fullname" . }}-env
-            optional: false
-        {{- end -}}
-
         ports:
         {{- with .Values.service.ports }}
         {{- range $val := .Values.service.ports }}
@@ -85,12 +77,12 @@ spec:
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
-        {{- $cm_path_vol := printf "files/configmap/%sVol*.yaml" deployment-chart.fullname }}
+        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
         {{- if (.Files.Glob $cm_path_vol") }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
-        {{- $sec_path_vol := printf "files/secrets/%sVol*.yaml" deployment-chart.fullname }}
+        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
         {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
@@ -108,13 +100,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        {{- $cm_path_vol := printf "files/configmap/%sVol*.yaml" deployment-chart.fullname }}
+        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . }}
         {{- if (.Files.Glob $cm_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- $sec_path_vol := printf "files/secrets/%sVol*.yaml" deployment-chart.fullname }}
+        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . }}
         {{- if (.Files.Glob $sec_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:

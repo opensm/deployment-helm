@@ -61,3 +61,23 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+
+{{- define "deployment-configmap-env-rexp" -}}
+{{ printf "files/configmap/%s-env*.yaml" (include "deployment-chart.fullname" .) }}
+{{- end }}
+
+
+{{- define "deployment-configmap-vol-rexp" -}}
+{{ printf "files/configmap/%s-vol*.yaml" (include "deployment-chart.fullname" .) }}
+{{- end }}
+
+
+{{- define "deployment-secret-env-rexp" -}}
+{{ printf "files/secret/%s-env*.yaml" (include "deployment-chart.fullname" .) }}
+{{- end }}
+
+
+{{- define "deployment-secret-vol-rexp" -}}
+{{ printf "files/secret/%s-vol*.yaml" (include "deployment-chart.fullname" .) }}
+{{- end }}
