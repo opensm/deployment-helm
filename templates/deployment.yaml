@@ -27,6 +27,7 @@ spec:
       serviceAccountName: {{ include "deployment-chart.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if eq .Values.skywalking_agent.enable "true" }}
       {{- with .Values.skywalking_agent -}}
       initContainers:
       - command:
@@ -40,7 +41,8 @@ spec:
         volumeMounts:
         - mountPath: /data/
           name: skywalking-agent-volume
-      {{- end }}
+      {{- end -}}
+      {{- end -}}
       containers:
       - name: {{ include "deployment-chart.fullname" . }}
         securityContext:
@@ -73,7 +75,7 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
-        {{- with .Values.skywalking_agent.enabled -}}
+        {{- if eq .Values.skywalking_agent.enable "true" }}
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
@@ -112,7 +114,7 @@ spec:
           secret:
             secretName: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- with .Values.skywalking_agent.enabled -}}
+        {{- if eq .Values.skywalking_agent.enable "true" }}
         - emptyDir: {}
           name: skywalking-agent
         {{- end }}
