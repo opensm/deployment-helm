@@ -5,5 +5,5 @@ metadata:
   labels:
     {{- include "deployment-chart.labels" . | nindent 4 }}
 data:
-{{- $path := printf "files/configmap/%s-vol*.yaml" deployment-chart.fullname }}
+{{- $path := printf "files/configmap/%sVol*.yaml" deployment-chart.fullname }}
 {{ (.Files.Glob $path ).AsConfig | indent 2 }}

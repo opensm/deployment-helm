@@ -85,15 +85,15 @@ spec:
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
-        {{- $cm_path_vol := printf "files/configmap/%s-vol*.yaml" deployment-chart.fullname }}
+        {{- $cm_path_vol := printf "files/configmap/%sVol*.yaml" deployment-chart.fullname }}
         {{- if (.Files.Glob $cm_path_vol") }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
-        {{- $sec_path_vol := printf "files/secrets/%s-vol*.yaml" deployment-chart.fullname }}
+        {{- $sec_path_vol := printf "files/secrets/%sVol*.yaml" deployment-chart.fullname }}
         {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
-          name: {{ template "deployment-chart.fullname" . }}-configmap
+          name: {{ template "deployment-chart.fullname" . }}-secret
         {{- end -}}
       {{- with .Values.nodeSelector }}
       nodeSelector:
@@ -108,12 +108,14 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       volumes:
-        {{- if (.Files.Glob "files/configmap/{{ include "deployment-chart.fullname" . }}-vol.yaml") }}
+        {{- $cm_path_vol := printf "files/configmap/%sVol*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $cm_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- if (.Files.Glob "files/secrets/{{ include "deployment-chart.fullname" . }}-vol.yaml") }}
+        {{- $sec_path_vol := printf "files/secrets/%sVol*.yaml" deployment-chart.fullname }}
+        {{- if (.Files.Glob $sec_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:
             secretName: {{ template "deployment-chart.fullname" . }}-vol
