@@ -28,6 +28,7 @@ spec:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{ end }}
+      serviceAccountName: {{ include "deployment-chart.serviceAccountName" . }}
       {{- if .Values.skywalkingAgent.enabled }}
       {{- with .Values.skywalkingAgent }}
       initContainers:
@@ -48,6 +49,10 @@ spec:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
+        {{- with .Values.securityContext }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 12 -}}
+        {{- end }}
         envFrom:
         {{- $sec_path := include "deployment-secret-env-rexp" . -}}
         {{- if (.Files.Glob $sec_path) -}}
