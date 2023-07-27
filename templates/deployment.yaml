@@ -30,7 +30,18 @@ spec:
       {{ end }}
       {{- if .Values.skywalkingAgent.enabled }}
       {{- with .Values.skywalkingAgent }}
-      {{ toYaml . | nindent 8 }}
+      initContainers:
+      - command:
+        - cp
+        - -rf
+        - /skywalking
+        - /data
+        image: {{ required "A valid .Values.skywalkingAgent.image entry required!" .image }}
+        imagePullPolicy: IfNotPresent
+        name: skywalking-agent
+        volumeMounts:
+        - mountPath: /data/
+          name: skywalking-agent-volume
       {{- end }}
       {{- end }}
       containers:
