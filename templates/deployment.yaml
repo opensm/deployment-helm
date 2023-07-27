@@ -31,11 +31,7 @@ spec:
       {{- if .Values.skywalking_agent.enabled -}}
       {{- with .Values.skywalking_agent -}}
       initContainers:
-      - command:
-        - cp
-        - -rf
-        - /skywalking
-        - /data
+      - command: cp -rf /skywalking /data
         image: {{ required "A valid .Values.skywalking_agent.image entry required!" .image }}
         imagePullPolicy: IfNotPresent
         name: skywalking-agent
