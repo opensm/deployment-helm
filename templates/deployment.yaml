@@ -82,7 +82,7 @@ spec:
         {{- end }}
         {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
         {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
-        {{- if  (.Files.Glob $sec_path_vol) || (.Files.Glob $cm_path_vol ) || .Values.skywalkingAgent.enabled }}
+        {{- if or (or (.Files.Glob $sec_path_vol)  (.Files.Glob $cm_path_vol ))  .Values.skywalkingAgent.enabled }}
         volumeMounts:
         {{- if .Values.skywalkingAgent.enabled }}
         - mountPath: /data/skywalking-agent
@@ -109,7 +109,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if  (.Files.Glob $sec_path_vol) || (.Files.Glob $cm_path_vol ) || .Values.skywalkingAgent.enabled }}
+      {{- if or (or (.Files.Glob $sec_path_vol)  (.Files.Glob $cm_path_vol ))  .Values.skywalkingAgent.enabled }}
       volumes:
         {{- if (.Files.Glob $cm_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
