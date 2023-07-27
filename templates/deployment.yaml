@@ -24,9 +24,6 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{/* 
-        serviceAccountName: {{ include "deployment-chart.serviceAccountName" . }} 
-      */}}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- if .Values.skywalking_agent.enabled -}}
