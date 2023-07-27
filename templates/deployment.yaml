@@ -68,16 +68,17 @@ spec:
           protocol: {{ $val.protocol | quote }}
         {{- end }}
         {{- end }}
-        livenessProbe:
         {{- with .Values.liveness }}
-          {{- toYaml .Values.liveness | nindent 12 }}
+        livenessProbe:
+          {{- toYaml . | nindent 12 }}
         {{ end }}
-        readinessProbe:
         {{- with .Values.readiness }}
-          {{- toYaml .Values.readiness | nindent 12 }}
+        readinessProbe:
+          {{- toYaml . | nindent 12 }}
         {{ end }}
+        {{- with .Values.resources }}
         resources:
-          {{- toYaml .Values.resources | nindent 12 }}
+          {{- toYaml . | nindent 12 }}
         volumeMounts:
         {{- if .Values.skywalkingAgent.enabled }}
         - mountPath: /data/skywalking-agent
