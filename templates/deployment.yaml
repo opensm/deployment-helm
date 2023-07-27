@@ -79,6 +79,7 @@ spec:
         {{- with .Values.resources }}
         resources:
           {{- toYaml . | nindent 12 }}
+        {{- end }}
         volumeMounts:
         {{- if .Values.skywalkingAgent.enabled }}
         - mountPath: /data/skywalking-agent
