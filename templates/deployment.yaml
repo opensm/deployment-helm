@@ -80,20 +80,22 @@ spec:
         resources:
           {{- toYaml . | nindent 12 }}
         {{- end }}
+        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
+        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
+        {{- if  (.Files.Glob $sec_path_vol) || (.Files.Glob $cm_path_vol ) || .Values.skywalkingAgent.enabled }}
         volumeMounts:
         {{- if .Values.skywalkingAgent.enabled }}
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
-        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
         {{- if (.Files.Glob $cm_path_vol ) }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
         {{- end -}}
-        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
         {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
+        {{- end -}}
         {{- end -}}
       {{- with .Values.nodeSelector }}
       nodeSelector:
@@ -107,14 +109,13 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if  (.Files.Glob $sec_path_vol) || (.Files.Glob $cm_path_vol ) || .Values.skywalkingAgent.enabled }}
       volumes:
-        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
         {{- if (.Files.Glob $cm_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
         {{- if (.Files.Glob $sec_path_vol) }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:
@@ -124,3 +125,4 @@ spec:
         - emptyDir: {}
           name: skywalking-agent
         {{- end }}
+      {{- end }}
