@@ -20,22 +20,6 @@ spec:
       labels:
         {{- include "deployment-chart.selectorLabels" . | nindent 8 }}
     spec:
-      {{- if .Values.skywalking_agent.enabled -}}
-      {{- with .Values.skywalking_agent -}}
-      initContainers:
-      - command:
-        - cp
-        - -rf
-        - /skywalking
-        - /data
-        image: {{ required "A valid .Values.skywalking_agent.image entry required!" .image }}
-        imagePullPolicy: IfNotPresent
-        name: skywalking-agent
-        volumeMounts:
-        - mountPath: /data/
-          name: skywalking-agent-volume
-      {{- end -}}
-      {{- end -}}
       containers:
       - name: {{ include "deployment-chart.fullname" . }}
         securityContext:
