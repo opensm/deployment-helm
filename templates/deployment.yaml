@@ -53,13 +53,7 @@ spec:
         securityContext:
           {{- toYaml . | nindent 12 -}}
         {{- end }}
-        {{- $sec_path := include "deployment-secret-env-rexp" . -}}
-        {{- if (.Files.Glob $sec_path) -}}
-        envFrom:
-        - secretRef:
-            name: {{ include "deployment-chart.fullname" . }}-env
-            optional: false
-        {{- end -}}
+
         {{- with .Values.service.ports }}
         ports:
         {{- range $val := .Values.service.ports }}
