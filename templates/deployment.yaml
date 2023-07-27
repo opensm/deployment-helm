@@ -31,8 +31,8 @@ spec:
       {{- if .Values.skywalkingAgent.enabled }}
       {{- with .Values.skywalkingAgent }}
       {{ toYaml . | nindent 8 }}
-      {{- end -}}
-      {{- end -}}
+      {{- end }}
+      {{- end }}
       containers:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}

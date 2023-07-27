@@ -77,7 +77,7 @@ resources: {}
 readiness: {}
 liveness: {}
 
-skywalking_agent:
+skywalkingAgent:
   enabled: true
 
 
