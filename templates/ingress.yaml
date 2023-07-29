@@ -1,9 +1,5 @@
 {{- if .Values.ingress.enabled -}}
 {{- $fullName := include "deployment-chart.fullname" . -}}
-{{- $svcPortList := list }}
-{{- range .Values.service.ports }}
-{{- $svcPortList := append $svcPortList .port }}
-{{- end }}
 {{- if and .Values.ingress.className (not (semverCompare ">=1.18-0" .Capabilities.KubeVersion.GitVersion)) }}
   {{- if not (hasKey .Values.ingress.annotations "kubernetes.io/ingress.class") }}
   {{- $_ := set .Values.ingress.annotations "kubernetes.io/ingress.class" .Values.ingress.className}}
@@ -50,7 +46,6 @@ spec:
             pathType: {{ .pathType }}
             {{- end }}
             backend:
-              {{- if has .port $svcPortList }}
               {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
               service:
                 name: {{ $fullName }}
@@ -59,7 +54,6 @@ spec:
               {{- else }}
               serviceName: {{ $fullName }}
               servicePort: {{ .port }}
-              {{- end }}
               {{- end }}
           {{- end }}
     {{- end }}
