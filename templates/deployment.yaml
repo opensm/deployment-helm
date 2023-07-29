@@ -49,14 +49,7 @@ spec:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- $paths := include "deployment-secret-env-rexp" . }}
-        {{- if (.Files.Glob $paths ) }}
-        {{- $myList = append .values.envFromSec $paths}}
-        {{- else }}
-        {{- $myList = .values.envFromSec }}
-        {{- end }}
-
-        {{- with $myList | uniq }}
+        {{- with .Values.envFromSec | uniq }}
         envFrom:
           {{- range . }}
         - secretRef:
