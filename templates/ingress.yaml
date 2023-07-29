@@ -54,7 +54,7 @@ spec:
               service:
                 name: {{ $fullName }}
                 port:
-                  number: 8080
+                  number: {{ .port }}
               {{- else }}
               serviceName: {{ $fullName }}
               servicePort: 8080
