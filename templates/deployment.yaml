@@ -88,7 +88,7 @@ spec:
           tcpSocket:
             port: {{ required "A valid .Values.livenessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
           timeoutSeconds: {{ .timeoutSeconds | default 1 }}
-        {{ end }}
+        {{- end }}
         {{- with .Values.readinessProbe }}
         readinessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
@@ -98,7 +98,7 @@ spec:
           tcpSocket:
             port: {{ required "A valid .Values.readinessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
           timeoutSeconds: {{ .timeoutSeconds | default 1 }}
-        {{ end }}
+        {{- end }}
         {{- else if eq .Values.checkType "HTTP" }}
         {{- with .Values.livenessProbe }}
         livenessProbe:
