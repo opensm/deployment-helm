@@ -78,7 +78,7 @@ spec:
           protocol: {{ .protocol | quote }}
         {{- end }}
         {{- end}}
-        {{- if eq .values.checkType "TCP" }}
+        {{- if eq .Values.checkType "TCP" }}
         {{- with .Values.livenessProbe }}
         livenessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
@@ -99,7 +99,7 @@ spec:
             port: {{ required "A valid .Values.readinessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
           timeoutSeconds: {{ .timeoutSeconds | default 1 }}
         {{ end }}
-        {{- else if eq .values.checkType "HTTP" }}
+        {{- else if eq .Values.checkType "HTTP" }}
         {{- with .Values.livenessProbe }}
         livenessProbe:
           httpGet:
