@@ -1,4 +1,4 @@
-{{- if .Values.service.create -}}
+{{- if and .Values.service.create .Values.service.ports -}}
 apiVersion: v1
 kind: Service
 metadata:
@@ -8,8 +8,11 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   ports:
-  {{- with .Values.service.ports }}
-  {{- toYaml . | nindent 4 }}
+  {{- range .ports }}
+  - name: {{ required "A valid ports.name !" .name }}
+    protocol: {{ required "A valid ports.protocol !" .protocol }}
+    targetPort: {{ required "A valid ports.targetPort !" .targetPort }}
+    port: {{ required "A valid ports.port" .port }}
   {{- end }}
   selector:
     {{- include "deployment-chart.selectorLabels" . | nindent 4 }}
