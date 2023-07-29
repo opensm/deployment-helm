@@ -21,8 +21,8 @@ spec:
         {{- include "deployment-chart.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
-        {{ range .Values.imagePullSecrets }}
       imagePullSecrets:
+        {{ range . }}
       - name: {{ . }}
         {{- end }}
       {{- end }}
