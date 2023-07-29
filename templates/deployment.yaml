@@ -22,7 +22,7 @@ spec:
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
-        {{ range . }}
+        {{- range . }}
       - name: {{ . }}
         {{- end }}
       {{- end }}
