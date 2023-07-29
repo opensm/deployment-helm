@@ -83,8 +83,9 @@ resources: {}
   # requests:
   #   cpu: 100m
   #   memory: 128Mi
-readiness: {}
-liveness: {}
+checkType: "TCP"
+readinessProbe: {}
+livenessProbe: {}
 
 skywalkingAgent:
   enabled: true
