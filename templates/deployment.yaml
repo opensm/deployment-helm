@@ -78,47 +78,7 @@ spec:
           protocol: {{ .protocol | quote }}
         {{- end }}
         {{- end}}
-        {{- if eq .values.checkType "TCP" }}
-        {{- with .Values.livenessProbe }}
-        livenessProbe:
-          failureThreshold: {{ .failureThreshold | default 3 }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .periodSeconds | default 10 }}
-          successThreshold: {{ .successThreshold | default 1 }}
-          tcpSocket:
-            port: {{ required "A valid .Values.livenessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
-          timeoutSeconds: {{ .timeoutSeconds | default 1 }}
-        {{ end }}
-        {{- with .Values.readinessProbe }}
-        readinessProbe:
-          failureThreshold: {{ .failureThreshold | default 3 }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .periodSeconds | default 10 }}
-          successThreshold: {{ .successThreshold | default 1 }}
-          tcpSocket:
-            port: {{ required "A valid .Values.readinessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
-          timeoutSeconds: {{ .timeoutSeconds | default 1 }}
-        {{ end }}
-        {{- else if eq .values.checkType "HTTP" }}
-        {{- with .Values.livenessProbe }}
-        livenessProbe:
-          httpGet:
-            path: {{ .path | default "/actuator/health" | quote }}
-            port: {{ .port }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
-          periodSeconds: {{ .periodSeconds | default 30 }}
-          timeoutSeconds: {{ .timeoutSeconds | default 10 }}
-        {{- end }}
-        {{- with .Values.readinessProbe }}
-        readinessProbe:
-          httpGet:
-            path: {{ .path | default "/actuator/health" | quote }}
-            port: {{ .port }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
-          periodSeconds: {{ .periodSeconds | default 30 }}
-          timeoutSeconds: {{ .timeoutSeconds | default 10 }}
-        {{- end }}
-        {{- end}}
+        
         {{- with .Values.resources }}
         resources:
           {{- toYaml . | nindent 12 }}
