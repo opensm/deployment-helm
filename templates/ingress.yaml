@@ -41,23 +41,23 @@ spec:
   {{- end }}
   rules:
     {{- range .Values.ingress.hosts }}
-    - host: {{ .host | quote }}
+    - host: {{ required "A valid .Values.ingress.hosts.host entry required!" .host | quote }}
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
+          - path: {{ required "A valid .Values.ingress.hosts.path entry required!" .path }}
             {{- if and .pathType (semverCompare ">=1.18-0" $.Capabilities.KubeVersion.GitVersion) }}
-            pathType: {{ .pathType }}
+            pathType: {{ required "A valid .Values.ingress.hosts.pathType entry required!" .pathType }}
             {{- end }}
             backend:
               {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
               service:
                 name: {{ $fullName }}
                 port:
-                  number: {{ .port }}
+                  number: {{ required "A valid .Values.ingress.hosts.port entry required!" .port }}
               {{- else }}
               serviceName: {{ $fullName }}
-              servicePort: 8080
+              servicePort: {{ required "A valid .Values.ingress.hosts.port entry required!" .port }}
               {{- end }}
           {{- end }}
     {{- end }}
