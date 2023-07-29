@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "deployment-chart.labels" . | nindent 4 }}
 spec:
-  type: {{ .Values.service.type }}
+  type: {{ .Values.service.type | default "ClusterIP" }}
   {{- with .Values.service }}
   ports:
   {{- range .ports }}
