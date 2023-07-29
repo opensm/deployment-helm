@@ -57,7 +57,7 @@ spec:
             optional: false
           {{- end }}
         {{- end }}
-        {{ with .Values.env }}
+        {{- with .Values.env }}
         env:
         {{- range . }}
         - name: {{ .name }}
