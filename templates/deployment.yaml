@@ -71,15 +71,13 @@ spec:
           {{- toYaml . | nindent 12 -}}
         {{- end }}
         {{- if and .Values.service.enabled .Values.service.ports -}}
-        {{- with .Values.service.ports }}
         ports:
-        {{- range . }}
+        {{- range .Values.service.ports }}
         - name: {{ .name | quote }}
           containerPort: {{ .targetPort }}
           protocol: {{ .protocol | quote }}
         {{- end }}
         {{- end }}
-        {{- end}}
         {{- with .Values.liveness }}
         livenessProbe:
           {{- toYaml . | nindent 12 }}
