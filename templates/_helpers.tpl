@@ -74,7 +74,7 @@ Create the name of the service account to use
 
 
 {{- define "deployment-secret-env-rexp" -}}
-{{ printf "files/secret/%s-env*.yaml" (include "deployment-chart.fullname" .) }}
+{{ printf "files/secret/%s-env.yaml" (include "deployment-chart.fullname" .) }}
 {{- end }}
 
 
