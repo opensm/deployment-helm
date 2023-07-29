@@ -7,12 +7,14 @@ metadata:
     {{- include "deployment-chart.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
+  {{- with .Values.service }}
   ports:
   {{- range .ports }}
   - name: {{ required "A valid ports.name !" .name }}
     protocol: {{ required "A valid ports.protocol !" .protocol }}
     targetPort: {{ required "A valid ports.targetPort !" .targetPort }}
     port: {{ required "A valid ports.port" .port }}
+  {{- end }}
   {{- end }}
   selector:
     {{- include "deployment-chart.selectorLabels" . | nindent 4 }}
