@@ -57,11 +57,13 @@ spec:
             optional: false
           {{- end }}
         {{- end }}
+        {{ with .Values.env }}
         env:
-        {{- range .Values.env }}
+        {{- range . }}
         - name: {{ .name }}
           value: {{ .value }}
-        {{- end }} 
+        {{- end }}
+        {{- end }}
         {{- with .Values.securityContext }}
         securityContext:
           {{- toYaml . | nindent 12 -}}
