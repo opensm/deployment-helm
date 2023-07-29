@@ -73,7 +73,7 @@ spec:
         {{- if and .Values.service.enabled .Values.service.ports -}}
         {{- with .Values.service.ports }}
         ports:
-        {{- range .Values.service.ports }}
+        {{- range . }}
         - name: {{ .name | quote }}
           containerPort: {{ .targetPort }}
           protocol: {{ .protocol | quote }}
