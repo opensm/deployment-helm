@@ -49,7 +49,7 @@ spec:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- with .Values.envFromSec }}
+        {{- with .Values.envFromSec | uniq }}
         envFrom:
           {{- range . }}
         - secretRef:
