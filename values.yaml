@@ -58,6 +58,7 @@ ingress:
       paths:
         - path: /
           pathType: ImplementationSpecific
+          port: 8080
   tls: []
   #  - secretName: chart-example-tls
   #    hosts:
