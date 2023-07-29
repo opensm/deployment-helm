@@ -70,15 +70,16 @@ spec:
         securityContext:
           {{- toYaml . | nindent 12 -}}
         {{- end }}
-
+        {{- if and .Values.service.enabled .Values.service.ports -}}
         {{- with .Values.service.ports }}
         ports:
-        {{- range $val,$_ := .Values.service.ports }}
-        - name: {{ $val.name | quote }}
-          containerPort: {{ $val.targetPort }}
-          protocol: {{ $val.protocol | quote }}
+        {{- range .Values.service.ports }}
+        - name: {{ .name | quote }}
+          containerPort: {{ .targetPort }}
+          protocol: {{ .protocol | quote }}
         {{- end }}
         {{- end }}
+        {{- end}}
         {{- with .Values.liveness }}
         livenessProbe:
           {{- toYaml . | nindent 12 }}
