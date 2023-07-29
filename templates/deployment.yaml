@@ -49,13 +49,17 @@ spec:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- $path := include "deployment-secret-env-rexp" . }}
-        {{- if (.Files.Glob $path) }}
+        {{- with .Values.envFromSec }}
         envFrom:
         - secretRef:
-            name: {{ include "deployment-chart.fullname" . }}-env
+            name: {{ . }}
             optional: false
-        {{- end}}
+        {{ end }}
+        env:
+        {{- range .Values.env }}
+        - name: {{ .name }}
+          value: {{ .value }}
+        {{- end }} 
         {{- with .Values.securityContext }}
         securityContext:
           {{- toYaml . | nindent 12 -}}
