@@ -1,4 +1,4 @@
-{{- if and .Values.service.create .Values.service.ports -}}
+{{- if and .Values.service.enabled .Values.service.ports -}}
 apiVersion: v1
 kind: Service
 metadata:
