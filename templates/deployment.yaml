@@ -42,7 +42,7 @@ spec:
         name: skywalking-agent
         volumeMounts:
         - mountPath: /data/
-          name: skywalking-agent-volume
+          name: skywalking-agent
       {{- end }}
       {{- end }}
       containers:
