@@ -36,7 +36,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: {{ required "A valid .Values.ingress.tls.secretName entry required!" .secretName }}
     {{- end }}
   {{- end }}
   rules:
@@ -45,19 +45,19 @@ spec:
       http:
         paths:
           {{- range .paths }}
-          - path: {{ required "A valid .Values.ingress.hosts.path entry required!" .path }}
+          - path: {{ required "A valid .Values.ingress.hosts.paths.path entry required!" .path }}
             {{- if and .pathType (semverCompare ">=1.18-0" $.Capabilities.KubeVersion.GitVersion) }}
-            pathType: {{ required "A valid .Values.ingress.hosts.pathType entry required!" .pathType }}
+            pathType: {{ required "A valid .Values.ingress.hosts.paths.pathType entry required!" .pathType }}
             {{- end }}
             backend:
               {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
               service:
                 name: {{ $fullName }}
                 port:
-                  number: {{ required "A valid .Values.ingress.hosts.port entry required!" .port }}
+                  number: {{ required "A valid .Values.ingress.hosts.paths.port entry required!" .port }}
               {{- else }}
               serviceName: {{ $fullName }}
-              servicePort: {{ required "A valid .Values.ingress.hosts.port entry required!" .port }}
+              servicePort: {{ required "A valid .Values.ingress.hosts.paths.port entry required!" .port }}
               {{- end }}
           {{- end }}
     {{- end }}
