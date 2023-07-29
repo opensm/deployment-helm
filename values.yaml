@@ -63,7 +63,9 @@ ingress:
   #    hosts:
   #      - chart-example.local
 
-envFromSec: ""
+envFromSec:
+- "test1"
+- "test2"
 
 env: []
 # - name: name

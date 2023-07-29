@@ -51,10 +51,12 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         {{- with .Values.envFromSec }}
         envFrom:
+          {{ range .values.envFromSec }}
         - secretRef:
             name: {{ . }}
             optional: false
-        {{ end }}
+          {{- end }}
+        {{- end }}
         env:
         {{- range .Values.env }}
         - name: {{ .name }}
