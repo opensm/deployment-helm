@@ -84,9 +84,12 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 checkType: "TCP"
-readinessProbe: {}
-livenessProbe: {}
-
+readinessProbe:
+#  tcpSocket:
+#    port: http-8080
+livenessProbe:
+#  tcpSocket:
+#    port: http-8080
 skywalkingAgent:
   enabled: true
 
