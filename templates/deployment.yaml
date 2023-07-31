@@ -151,7 +151,7 @@ spec:
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
         - mountPath: {{ $topping.pvContainersPath }}
-          name: {{ include "deployment-chart.fullname" . }}-{{ $index }}
+          name: {{ $fullName }}-{{ $index }}
         {{- end }}
         {{- end }}
         {{- end }}
