@@ -1,0 +1,34 @@
+{{- with .Values.storagePv }}
+{{- range $index, $topping := . }}
+
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: {{ include "deployment-chart.fullname" . }}-pv{{ $index }}
+  labels:
+    pv: {{ include "deployment-chart.fullname" . }}-pv{{ $index }}
+spec:
+  capacity:
+    storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
+  nfs:
+    path: {{ required "A valid .Values.storagePv.pvPath entry required!" $topping.pvPath }}
+    server: {{ required "A valid .Values.storagePv.nfsServer entry required!" $topping.nfsServer }}
+  persistentVolumeReclaimPolicy: {{ required "A valid .Values.storagePv.pvPersistentVolumeReclaimPolicy entry required!" $topping.pvPersistentVolumeReclaimPolicy }}
+  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "deployment-chart.fullname" . }}-pvc{{ $index }}
+  labels:
+    pvc: {{ include "deployment-chart.fullname" . }}-pvc{{ $index }}
+    {{- include "deployment-chart.labels" . | nindent 4 }}
+spec:
+  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
+  resources:
+    requests:
+      storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+{{- end }}
+{{- end }}

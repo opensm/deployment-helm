@@ -102,9 +102,7 @@ tolerations: []
 affinity: {}
 
 secretPath: /app/data
-secretsubPath: "application.yaml"
 configMapPath: /app/data
-configMapSubPath: "application.yaml"
 
 checkType: "TCP"
 readinessProbe:
@@ -121,3 +119,14 @@ env:
   value: " -XX:MaxRAMPercentage=50.0 -XX:InitialRAMPercentage=50.0 -XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=256m -Xss512K -XX:MaxDirectMemorySize=320m"
 - name: SPRING_PROFILES_ACTIVE
   value: dev
+
+storagePv: []
+#- pvPath: ""
+#  nfsServer: ""
+#  pvSize: ""
+#  pvAccessModes: ["ReadWriteOnce"]
+#  pvPersistentVolumeReclaimPolicy: "Retain"
+#  pvstorageClassName: "StorageClass"
+#  pvContainersPath: "/app/data"
+
+

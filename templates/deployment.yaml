@@ -1,3 +1,7 @@
+{{- $statusPV := ( not .Values.storagePv ) }}
+{{- $statusSec := ( .Files.Glob $sec_path_vol ) }}
+{{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
+{{- $statusVol := (or (or (or $statusSec $statusCm) .Values.skywalkingAgent.enabled) $statusPV) }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -126,28 +130,28 @@ spec:
         resources:
           {{- toYaml . | nindent 12 }}
         {{- end }}
-        {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
-        {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
-        {{- if or (or (.Files.Glob $sec_path_vol)  (.Files.Glob $cm_path_vol ))  .Values.skywalkingAgent.enabled }}
+        {{- if $statusVol }}
         volumeMounts:
         {{- if .Values.skywalkingAgent.enabled }}
         - mountPath: /data/skywalking-agent
           name: skywalking-agent
         {{- end }}
-        {{- if (.Files.Glob $cm_path_vol ) }}
+        {{- if $statusCm }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
-          {{- with .Values.configMapSubPath }}
-          subPath: {{ . }}
-          {{- end }}
         {{- end -}}
-        {{- if (.Files.Glob $sec_path_vol) }}
+        {{- if $statusSec }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
-          {{- with .Values.secretsubPath }}
-          subPath: {{ . }}
-          {{- end }}
         {{- end -}}
+        {{- if $statusPV }}
+        {{- with .Values.storagePv }}
+        {{- range $index, $topping := . }}
+        - mountPath: {{ $topping.pvContainersPath }}
+          name: {{ include "deployment-chart.fullname" . }}-{{ $index }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
         {{- end -}}
       {{- with .Values.nodeSelector }}
       nodeSelector:
@@ -161,14 +165,14 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or (or (.Files.Glob $sec_path_vol)  (.Files.Glob $cm_path_vol ))  .Values.skywalkingAgent.enabled }}
+      {{- if $statusVol }}
       volumes:
-        {{- if (.Files.Glob $cm_path_vol) }}
+        {{- if $statusCm }}
         - name: {{ template "deployment-chart.fullname" . }}-configmap
           configMap:
             name: {{ template "deployment-chart.fullname" . }}-vol
         {{- end }}
-        {{- if (.Files.Glob $sec_path_vol) }}
+        {{- if $statusSec }}
         - name: {{ template "deployment-chart.fullname" . }}-secret
           secret:
             secretName: {{ template "deployment-chart.fullname" . }}-vol
@@ -176,5 +180,12 @@ spec:
         {{- if .Values.skywalkingAgent.enabled }}
         - emptyDir: {}
           name: skywalking-agent
+        {{- end }}
+        {{- with .Values.storagePv }}
+        {{- range $index, $topping := . }}
+        - name: {{ include "deployment-chart.fullname" . }}-{{ $index }}
+          persistentVolumeClaim:
+            claimName: {{ include "deployment-chart.fullname" . }}-pvc{{ $index }}
+        {{- end }}
         {{- end }}
       {{- end }}
