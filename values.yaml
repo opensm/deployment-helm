@@ -14,6 +14,8 @@ imagePullSecrets: ["harbor-secret"]
 nameOverride: "fdt-gateway-3rd-test"
 fullnameOverride: "fdt-gateway-3rd-test"
 
+command: ""
+
 serviceAccount:
   # Specifies whether a service account should be created
   create: false

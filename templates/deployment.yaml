@@ -50,6 +50,9 @@ spec:
       containers:
       - name: {{ include "deployment-chart.fullname" . }}
         image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+        {{- with .Values.command }}
+        command: {{ . }}
+        {{- end }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         {{- with .Values.envFromSec | uniq }}
         envFrom:
