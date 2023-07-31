@@ -51,13 +51,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/app: {{ .Release.Name }}
 {{- end }}
 
-{{- define "deployment-chart.pvc" -}}
-app.kubernetes.io/name: {{ include "deployment-chart.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
-app.kubernetes.io/app: {{ .Release.Name }}
-app.kubernetes.io/pvc: {{ include "deployment-chart.name" . }}
-{{- end }}
-
 {{/*
 Create the name of the service account to use
 */}}
