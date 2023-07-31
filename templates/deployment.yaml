@@ -150,8 +150,9 @@ spec:
         {{- if $statusPV }}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
+        {{- $volName := printf "%s-%d" $fullName $index}}
         - mountPath: {{ $topping.pvContainersPath }}
-          name: {{ $fullName }}-{{ $index }}
+          name: {{ $volName }}
         {{- end }}
         {{- end }}
         {{- end }}
@@ -186,9 +187,11 @@ spec:
         {{- end }}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
-        - name: {{ $fullName }}-{{ $index }}
+        {{- $volName := printf "%s-%d" $fullName $index}}
+        {{- $pvcName := printf "%s-pvc%d" $fullName $index}}
+        - name: {{ $volName }}
           persistentVolumeClaim:
-            claimName: {{ $fullName }}-pvc{{ $index }}
+            claimName: {{ $pvcName }}
         {{- end }}
         {{- end }}
       {{- end }}
