@@ -1,3 +1,5 @@
+{{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
+{{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
 {{- $statusPV := ( not .Values.storagePv ) }}
 {{- $statusSec := ( .Files.Glob $sec_path_vol ) }}
 {{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
