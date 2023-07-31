@@ -5,14 +5,14 @@
 replicaCount: 1
 
 image:
-  repository: nginx
+  repository: harbor.newtsp.newcowin.com/ky-tsp/fdt-gateway-3rd
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: ""
+  tag: "20230606170856-tsp-dev-7"
 
-imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
+imagePullSecrets: ["harbor-secret"]
+nameOverride: "fdt-gateway-3rd-test"
+fullnameOverride: "fdt-gateway-3rd-test"
 
 serviceAccount:
   # Specifies whether a service account should be created
@@ -39,40 +39,33 @@ securityContext: {}
   # runAsUser: 1000
 
 service:
-  create: false
+  enabled: true
   type: ClusterIP
-  ports: []
-  # - name: cluster
-  #   port: 80
-  #   protocol: TCP
-  #   targetPort: 8080
+  ports:
+  - name: http-8080
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+
 
 ingress:
-  enabled: false
+  enabled: true
   className: ""
-  annotations: {}
-    # kubernetes.io/ingress.class: nginx
-    # kubernetes.io/tls-acme: "true"
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    #kubernetes.io/tls-acme: "true"
   hosts:
-    - host: chart-example.local
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-          port: 8080
+  - host: dev-fdt-gateway-3rd.kayyi.com
+    paths:
+    - path: /
+      pathType: ImplementationSpecific
+      port: http-8080
   tls: []
   #  - secretName: chart-example-tls
   #    hosts:
   #      - chart-example.local
 
-envFromSec:
-- "test1"
-- "test2"
-
-env: []
-# - name: name
-#   value: value
-
-resources: {}
+#resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
   # choice for the user. This also increases chances charts run on environments with little
   # resources, such as Minikube. If you do want to specify resources, uncomment the following
@@ -83,29 +76,46 @@ resources: {}
   # requests:
   #   cpu: 100m
   #   memory: 128Mi
-checkType: "TCP"
-readinessProbe:
-#  tcpSocket:
-#    port: http-8080
-livenessProbe:
-#  tcpSocket:
-#    port: http-8080
-skywalkingAgent:
-  enabled: true
-
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4096Mi
+  requests:
+    cpu: 100m
+    memory: 1024Mi
 
 autoscaling:
   enabled: false
   minReplicas: 1
   maxReplicas: 100
   targetCPUUtilizationPercentage: 80
-
+  # targetMemoryUtilizationPercentage: 80
+skywalkingAgent:
+  enabled: true
+  image: harbor.newtsp.newcowin.com/ky-newtsp/skywalking_agent:v8.9.0
 nodeSelector: {}
 
 tolerations: []
 
 affinity: {}
 
-secretPath: ""
+secretPath: /app/data
+secretsubPath: "application.yaml"
+configMapPath: /app/data
+configMapSubPath: "application.yaml"
 
-configMapPath: ""
+checkType: "TCP"
+readinessProbe:
+  tcpSocket:
+    port: http-8080
+livenessProbe:
+  tcpSocket:
+    port: http-8080
+
+envFromSec:
+- nacos-secret
+env:
+- name: JAVA_OPTS
+  value: " -XX:MaxRAMPercentage=50.0 -XX:InitialRAMPercentage=50.0 -XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=256m -Xss512K -XX:MaxDirectMemorySize=320m"
+- name: SPRING_PROFILES_ACTIVE
+  value: dev
