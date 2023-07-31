@@ -141,7 +141,7 @@ spec:
         {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
-          {{- if values.secretsubPath }}
+          {{- if empty values.secretsubPath }}
           subPath: {{ values.secretsubPath }}
           {{- end }}
         {{- end -}}
