@@ -1,0 +1,20 @@
+{{- $fullName := include "deployment-chart.fullname" . -}}
+{{- with .Values.storagePv }}
+{{- range $index, $topping := . }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullName }}-pvc{{ $index }}
+  labels:
+    app.kubernetes.io/pvc: {{ $fullName }}-pvc{{ $index }}
+spec:
+selector:
+  matchLabels:
+    pv: {{ $fullName }}-pv{{ $index }}
+  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
+  resources:
+    requests:
+      storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+{{- end }}
+{{- end }}
