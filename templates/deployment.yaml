@@ -147,13 +147,11 @@ spec:
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
         {{- end -}}
-        {{- if $statusPV }}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
         {{- $volName := printf "%s-%d" $fullName $index}}
         - mountPath: {{ $topping.pvContainersPath }}
           name: {{ $volName }}
-        {{- end }}
         {{- end }}
         {{- end }}
         {{- end -}}
