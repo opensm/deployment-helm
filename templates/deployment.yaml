@@ -1,3 +1,4 @@
+{{- $fullName := include "deployment-chart.fullname" . -}}
 {{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
 {{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
 {{- $statusPV := ( not .Values.storagePv ) }}
@@ -185,9 +186,9 @@ spec:
         {{- end }}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
-        - name: {{ include "deployment-chart.fullname" . }}-{{ $index }}
+        - name: {{ $fullName }}-{{ $index }}
           persistentVolumeClaim:
-            claimName: {{ include "deployment-chart.fullname" . }}-pvc{{ $index }}
+            claimName: {{ $fullName }}-pvc{{ $index }}
         {{- end }}
         {{- end }}
       {{- end }}
