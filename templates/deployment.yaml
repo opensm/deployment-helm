@@ -134,7 +134,7 @@ spec:
         {{- if (.Files.Glob $cm_path_vol ) }}
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
-          {{- if values.secretsubPath }}
+          {{- if empty values.secretsubPath }}
           subPath: {{ values.configMapSubPath }}
           {{- end }}
         {{- end -}}
