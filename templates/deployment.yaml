@@ -135,14 +135,14 @@ spec:
         - mountPath: {{ required "A valid .Values.configMapPath entry required!" .Values.configMapPath }}
           name: {{ template "deployment-chart.fullname" . }}-configmap
           {{- with .Values.configMapSubPath }}
-          subPath: {{ values.configMapSubPath }}
+          subPath: {{ .Values.configMapSubPath }}
           {{- end }}
         {{- end -}}
         {{- if (.Files.Glob $sec_path_vol) }}
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
           {{- with .Values.secretsubPath }}
-          subPath: {{ Values.secretsubPath }}
+          subPath: {{ .Values.secretsubPath }}
           {{- end }}
         {{- end -}}
         {{- end -}}
