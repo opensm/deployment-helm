@@ -22,8 +22,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ $fullName }}-pvc{{ $index }}
   labels:
-    pvc: {{ $fullName }}-pvc{{ $index }}
-    {{- include "deployment-chart.labels" . | nindent 4 }}
+    {{- include "deployment-chart.pvc" . | nindent 4 }}
 spec:
   storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
   accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
