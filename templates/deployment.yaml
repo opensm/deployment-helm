@@ -114,8 +114,8 @@ spec:
         {{- with .Values.livenessProbe }}
         livenessProbe:
           httpGet:
-            path: {{ .path | default "/actuator/health" | quote }}
-            port: {{ .port }}
+            path: {{ .httpGet.path | default "/actuator/health" | quote }}
+            port: {{ .httpGet.port }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
@@ -123,8 +123,8 @@ spec:
         {{- with .Values.readinessProbe }}
         readinessProbe:
           httpGet:
-            path: {{ .path | default "/actuator/health" | quote }}
-            port: {{ .port }}
+            path: {{ .httpGet.path | default "/actuator/health" | quote }}
+            port: {{ .httpGet.port }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
