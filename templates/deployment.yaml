@@ -116,6 +116,7 @@ spec:
           httpGet:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
             port: {{ .httpGet.port }}
+            scheme: {{ .httpGet.scheme | default "http" | quote }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
@@ -125,6 +126,7 @@ spec:
           httpGet:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
             port: {{ .httpGet.port }}
+            scheme: {{ .httpGet.scheme | default "http" | quote }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
