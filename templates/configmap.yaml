@@ -1,3 +1,6 @@
+{{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
+{{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
+{{- if $statusCm }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -7,3 +10,5 @@ metadata:
 data:
 {{- $path := include "deployment-configmap-vol-rexp" . }}
 {{ (.Files.Glob $path ).AsConfig | indent 2 }}
+{{- end }}
+{{- end }}
