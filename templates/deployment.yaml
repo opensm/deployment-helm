@@ -5,6 +5,7 @@
 {{- $statusSec := ( .Files.Glob $sec_path_vol ) }}
 {{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
 {{- $statusVol := (or (or (or $statusSec $statusCm) .Values.skywalkingAgent.enabled) $statusPV) }}
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
