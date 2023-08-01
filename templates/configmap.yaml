@@ -11,4 +11,3 @@ data:
 {{- $path := include "deployment-configmap-vol-rexp" . }}
 {{ (.Files.Glob $path ).AsConfig | indent 2 }}
 {{- end }}
-{{- end }}
