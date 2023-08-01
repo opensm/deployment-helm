@@ -1,24 +1,7 @@
 {{- $fullName := include "deployment-chart.fullname" . -}}
-{{- with .Values.storagePv }}
+{{- with .Values.storagePvc }}
 {{- range $index, $topping := . }}
-{{- $pvName := printf "%s-pv%d" $fullName $index}}
 {{- $pvcName := printf "%s-pvc%d" $fullName $index}}
-kind: PersistentVolume
-apiVersion: v1
-metadata:
-  name: {{ $pvName }}
-  labels:
-    pv: {{ $pvName }}
-spec:
-  capacity:
-    storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
-  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
-  nfs:
-    path: {{ required "A valid .Values.storagePv.pvPath entry required!" $topping.pvPath }}
-    server: {{ required "A valid .Values.storagePv.nfsServer entry required!" $topping.nfsServer }}
-  persistentVolumeReclaimPolicy: {{ required "A valid .Values.storagePv.pvPersistentVolumeReclaimPolicy entry required!" $topping.pvPersistentVolumeReclaimPolicy }}
-  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
----
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -26,13 +9,11 @@ metadata:
   labels:
     app.kubernetes.io/pvc: {{ $pvcName }}
 spec:
-  selector:
-    matchLabels:
-      pv: {{ $pvName }}
-  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
-  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
+  accessModes:
+    - ReadWriteOnce
   resources:
     requests:
-      storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+      storage: {{ required "A valid .Values.storagePvc.pvSize entry required!" $topping.pvSize }}
+  storageClassName: {{ required "A valid .Values.storagePvc.pvstorageClassName entry required!" $topping.pvstorageClassName }}
 {{- end }}
 {{- end }}

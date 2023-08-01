@@ -147,7 +147,7 @@ spec:
         - mountPath: {{ required "A valid .Values.secretPath entry required!" .Values.secretPath }}
           name: {{ template "deployment-chart.fullname" . }}-secret
         {{- end -}}
-        {{- with .Values.storagePv }}
+        {{- with .Values.storagePvc }}
         {{- range $index, $topping := . }}
         {{- $volName := printf "%s-%d" $fullName $index}}
         - mountPath: {{ $topping.pvContainersPath }}
@@ -183,7 +183,7 @@ spec:
         - emptyDir: {}
           name: skywalking-agent
         {{- end }}
-        {{- with .Values.storagePv }}
+        {{- with .Values.storagePvc }}
         {{- range $index, $topping := . }}
         {{- $volName := printf "%s-%d" $fullName $index}}
         {{- $pvcName := printf "%s-pvc%d" $fullName $index}}

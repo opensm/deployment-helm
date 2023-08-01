@@ -120,11 +120,8 @@ env:
 - name: SPRING_PROFILES_ACTIVE
   value: dev
 
-storagePv: []
-#- pvPath: ""
-#  nfsServer: ""
-#  pvSize: ""
-#  pvAccessModes: ["ReadWriteOnce"]
+storagePvc: []
+#- pvAccessModes: ["ReadWriteOnce"]
 #  pvPersistentVolumeReclaimPolicy: "Retain"
 #  pvstorageClassName: "StorageClass"
 #  pvContainersPath: "/app/data"
