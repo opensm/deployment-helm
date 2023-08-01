@@ -1,8 +1,8 @@
 {{- $fullName := include "deployment-chart.fullname" . -}}
 {{- with .Values.storagePvc }}
 {{- range $index, $topping := . }}
-{{- $pvcName := printf "%s-pvc%d" $fullName $index}}
-{{- if not (regexMatch "^([+-]?[0-9.]+)([eEinumkKMGTP]*[-+]?[0-9]*)$" .Values.storagePvc.pvSize ) }}
+{{- $pvcName := printf "%s-pvc%d" $fullName $index }}
+{{- if not (regexMatch "^([+-]?[0-9.]+)([eEinumkKMGTP]*[-+]?[0-9]*)$" .Values.storagePvc.pvSize) }}
 {{- fail "输入的PVCsize格式异常，请检查" }}
 {{- end }}
 apiVersion: v1
