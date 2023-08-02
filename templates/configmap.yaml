@@ -11,8 +11,9 @@ data:
 {{- if empty .Values.mappingVol }}
 {{ (.Files.Glob $cm_path_vol ).AsConfig | indent 2 }}
 {{- else }}
+{{ $dictData := .Values.mappingVol | fromYaml }}
 {{- range $path, $_ :=  $statusCm }}
-{{- $mapVol := (get .Values.mappingVol (base $path)) }}
+{{- $mapVol := (get $dictData (base $path)) }}
 {{- if empty $mapVol }}
   {{ base $path }}: {{ .Files.Get $path }}
 {{- else }}
