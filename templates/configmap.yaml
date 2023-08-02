@@ -15,7 +15,7 @@ data:
 {{- $mapVol := (get .Values.mappingVol (base $path)) }}
 {{- if empty $mapVol }}
   {{ base $path }}: {{ .Files.Get $path }}
-{{ - else }}
+{{- else }}
    {{ $mapVol }}: {{ .Files.Get $path }}
 {{- end }}
 {{- end }}
