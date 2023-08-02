@@ -8,6 +8,16 @@ metadata:
   labels:
     {{- include "deployment-chart.labels" . | nindent 4 }}
 data:
-{{- $path := include "deployment-configmap-vol-rexp" . }}
-{{ (.Files.Glob $path ).AsConfig | indent 2 }}
+{{- if empty .Values.mappingVol }}
+{{ (.Files.Glob $cm_path_vol ).AsConfig | indent 2 }}
+{{- else }}
+{{- range $path, $_ :=  $statusCm }}
+{{- $mapVol := (get .Values.mappingVol (base $path)) }}
+{{- if empty $mapVol }}
+  {{ base $path }}: {{ .Files.Get $path }}
+{{ - else }}
+   {{ $mapVol }}: {{ .Files.Get $path }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- end }}
