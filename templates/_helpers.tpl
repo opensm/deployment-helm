@@ -69,7 +69,7 @@ Create the name of the service account to use
 
 
 {{- define "deployment-configmap-vol-rexp" -}}
-{{ printf "files/configmap/%s-vol*.yaml" (include "deployment-chart.fullname" .) }}
+{{ printf "files/configmap/%s-vol.yaml*" (include "deployment-chart.fullname" .) }}
 {{- end }}
 
 
@@ -79,5 +79,5 @@ Create the name of the service account to use
 
 
 {{- define "deployment-secret-vol-rexp" -}}
-{{ printf "files/secret/%s-vol*.yaml" (include "deployment-chart.fullname" .) }}
+{{ printf "files/secret/%s-vol.yaml*" (include "deployment-chart.fullname" .) }}
 {{- end }}

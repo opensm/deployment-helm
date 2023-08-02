@@ -147,7 +147,3 @@ storagePvc: []
 #  pvstorageClassName: "StorageClass"
 #  pvContainersPath: "/app/config"
 
-# mappingVol: {}
-mappingVol:
-
-  
