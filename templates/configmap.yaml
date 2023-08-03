@@ -1,7 +1,8 @@
 {{- $cmPathVol := include "deployment-configmap-vol-rexp" . -}}
-{{- $cmPathEnv := include "deployment-secret-env-rexp" . -}}
+{{- $cmPathEnv := include "deployment-configmap-env-rexp" . -}}
 {{- $fullName := include "deployment-chart.fullname" . -}}
 {{- $fullNameVol := printf "%s-vol.yaml." $fullName}}
+{{- $fullNameEnv := printf "%s-env.yaml." $fullName}}
 {{- $statusCm := ( .Files.Glob $cmPathVol ) }}
 {{- $statusCmEnv := ( .Files.Glob $cmPathEnv ) }}
 {{- if $statusCm }}
@@ -12,8 +13,16 @@ metadata:
   labels:
     {{- include "deployment-chart.labels" . | nindent 4 }}
 data:
-{{- $path := include "deployment-configmap-vol-rexp" . }}
-{{ (.Files.Glob $path ).AsConfig | indent 2 }}
+{{- range $path, $_ :=  $statusCm }}
+{{- $baseName := base $path }}
+{{- if regexMatch ".*\\.yaml\\..+" $path }}
+{{- $mapping := trimPrefix $fullNameVol $baseName }}
+  {{ $mapping }}: |-
+    {{ $.Files.Get $path }}
+{{- else }}
+  {{ $baseName }}: {{ $.Files.Get $path }}
+{{- end }}
+{{- end }}
 {{- end }}
 
 {{- if $statusCmEnv }}
@@ -28,7 +37,7 @@ data:
 {{- range $path, $_ :=  $statusCmEnv }}
 {{- $baseName := base $path }}
 {{- if regexMatch ".*\\.yaml\\..+" $path }}
-{{- $mapping := trimPrefix $fullNameVol $baseName }}
+{{- $mapping := trimPrefix $fullNameEnv $baseName }}
   {{ $mapping }}: |-
     {{ $.Files.Get $path }}
 {{- else }}
