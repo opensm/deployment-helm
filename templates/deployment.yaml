@@ -69,7 +69,6 @@ spec:
         command: {{ . }}
         {{- end }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- with .Values.envFromSec | uniq }}
         {{- if $statusEnv }}
         envFrom:
         {{- with .Values.envFromSec | uniq }}
