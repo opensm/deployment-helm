@@ -1,10 +1,17 @@
 {{- $fullName := include "deployment-chart.fullname" . -}}
-{{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
-{{- $sec_path_vol := include "deployment-secret-vol-rexp" . -}}
+{{- $cmPathVol := include "deployment-configmap-vol-rexp" . -}}
+{{- $secPathVol := include "deployment-secret-vol-rexp" . -}}
+{{- $secPathEnv := include "deployment-secret-env-rexp" . -}}
+{{- $cmPathEnv := include "deployment-configmap-env-rexp" . -}}
+{{- $statusSecEnv := ( .Files.Glob $secPathEnv ) }}
+{{- $statusCmEnv := ( .Files.Glob $cmPathEnv ) }}
+
 {{- $statusPV := ( not .Values.storagePv ) }}
-{{- $statusSec := ( .Files.Glob $sec_path_vol ) }}
-{{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
+{{- $statusSec := ( .Files.Glob $secPathVol ) }}
+{{- $statusCm := ( .Files.Glob $cmPathVol ) }}
 {{- $statusVol := (or (or (or $statusSec $statusCm) .Values.skywalkingAgent.enabled) $statusPV) }}
+{{- $statusEnv := or ($statusCmEnv $statusSecEnv) .Values.envFromSec }}
+
 
 apiVersion: apps/v1
 kind: Deployment
@@ -63,12 +70,25 @@ spec:
         {{- end }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         {{- with .Values.envFromSec | uniq }}
+        {{- if $statusEnv }}
         envFrom:
+        {{- with .Values.envFromSec | uniq }}
           {{- range . }}
         - secretRef:
             name: {{ . }}
             optional: false
           {{- end }}
+        {{- end }}
+        {{- if $statusSecEnv }}
+        - secretRef:
+            name: {{ template "deployment-chart.fullname" . }}-env
+            optional: false
+        {{- end }}
+        {{- if $statusCmEnv }}
+        - configMapRef:
+            name: {{ template "deployment-chart.fullname" . }}-env
+            optional: false
+        {{- end }}
         {{- end }}
         {{- with .Values.env }}
         env:
