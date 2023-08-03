@@ -1,3 +1,8 @@
+{{- if and .Values.secretPath .Values.configMapPath }}
+{{ if eq .Values.secretPath .Values.ConfigMapPath }}
+{{- fail ".Values.secretPath .Values.configMapPath 不能设置为同一个Path" }}
+{{- end }}
+{{- end }}
 {{- $fullName := include "deployment-chart.fullname" . -}}
 {{- $cmPathVol := include "deployment-configmap-vol-rexp" . -}}
 {{- $cmPathEnv := include "deployment-configmap-env-rexp" . -}}
