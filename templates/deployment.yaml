@@ -1,8 +1,8 @@
 {{- $fullName := include "deployment-chart.fullname" . -}}
 {{- $cmPathVol := include "deployment-configmap-vol-rexp" . -}}
+{{- $cmPathEnv := include "deployment-configmap-env-rexp" . -}}
 {{- $secPathVol := include "deployment-secret-vol-rexp" . -}}
 {{- $secPathEnv := include "deployment-secret-env-rexp" . -}}
-{{- $cmPathEnv := include "deployment-configmap-env-rexp" . -}}
 {{- $statusSecEnv := ( .Files.Glob $secPathEnv ) }}
 {{- $statusCmEnv := ( .Files.Glob $cmPathEnv ) }}
 

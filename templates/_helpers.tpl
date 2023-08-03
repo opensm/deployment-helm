@@ -64,7 +64,7 @@ Create the name of the service account to use
 
 
 {{- define "deployment-configmap-env-rexp" -}}
-{{ printf "files/configmap/%s-env*.yaml" (include "deployment-chart.fullname" .) }}
+{{ printf "files/configmap/%s-env.yaml.*" (include "deployment-chart.fullname" .) }}
 {{- end }}
 
 
