@@ -1,5 +1,9 @@
-{{- $cm_path_vol := include "deployment-configmap-vol-rexp" . -}}
-{{- $statusCm := ( .Files.Glob $cm_path_vol ) }}
+{{- $cmPathVol := include "deployment-configmap-vol-rexp" . -}}
+{{- $cmPathEnv := include "deployment-secret-env-rexp" . -}}
+{{- $fullName := include "deployment-chart.fullname" . -}}
+{{- $fullNameVol := printf "%s-vol.yaml." $fullName}}
+{{- $statusCm := ( .Files.Glob $cmPathVol ) }}
+{{- $statusCmEnv := ( .Files.Glob $cmPathEnv ) }}
 {{- if $statusCm }}
 apiVersion: v1
 kind: ConfigMap
@@ -10,4 +14,24 @@ metadata:
 data:
 {{- $path := include "deployment-configmap-vol-rexp" . }}
 {{ (.Files.Glob $path ).AsConfig | indent 2 }}
+{{- end }}
+
+{{- if $statusCmEnv }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "deployment-chart.fullname" . }}-env
+  labels:
+    {{- include "deployment-chart.labels" . | nindent 4 }}
+data:
+{{- range $path, $_ :=  $statusCmEnv }}
+{{- $baseName := base $path }}
+{{- if regexMatch ".*\\.yaml\\..+" $path }}
+{{- $mapping := trimPrefix $fullNameVol $baseName }}
+  {{ $mapping }}: |-
+    {{ $.Files.Get $path }}
+{{- else }}
+  {{ $baseName }}: {{ $.Files.Get $path }}
+{{- end }}
 {{- end }}
