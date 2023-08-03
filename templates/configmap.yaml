@@ -38,10 +38,10 @@ data:
 {{- $baseName := base $path }}
 {{- if regexMatch ".*\\.yaml\\..+" $path }}
 {{- $mapping := trimPrefix $fullNameEnv $baseName }}
-  {{ $mapping }}: |-
-    {{ $.Files.Get $path }}
+    {{ $mapping }}: |-
+      {{ $.Files.Get $path }}
 {{- else }}
-  {{ $baseName }}: {{ $.Files.Get $path }}
+    {{ $baseName }}: {{ $.Files.Get $path }}
 {{- end }}
 {{- end }}
 {{- end }}
