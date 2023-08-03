@@ -10,7 +10,7 @@
 {{- $statusSec := ( .Files.Glob $secPathVol ) }}
 {{- $statusCm := ( .Files.Glob $cmPathVol ) }}
 {{- $statusVol := (or (or (or $statusSec $statusCm) .Values.skywalkingAgent.enabled) $statusPV) }}
-{{- $statusEnv := or ($statusCmEnv $statusSecEnv) .Values.envFromSec }}
+{{- $statusEnv := or (or $statusCmEnv $statusSecEnv) .Values.envFromSec }}
 
 
 apiVersion: apps/v1
