@@ -109,18 +109,17 @@ spec:
           protocol: {{ .protocol | quote }}
         {{- end }}
         {{- end}}
-        {{- if eq .Values.checkType "TCP" }}
-        {{- with .Values.livenessProbe }}
-        livenessProbe:
-          failureThreshold: {{ .failureThreshold | default 3 }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .periodSeconds | default 10 }}
-          successThreshold: {{ .successThreshold | default 1 }}
-          tcpSocket:
-            port: {{ required "A valid .Values.livenessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
-          timeoutSeconds: {{ .timeoutSeconds | default 1 }}
-        {{- end }}
         {{- with .Values.readinessProbe }}
+        {{- if .httpGet }}
+        readinessProbe:
+          httpGet:
+            path: {{ .httpGet.path | default "/actuator/health" | quote }}
+            port: {{ .httpGet.port }}
+            scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
+          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
+          periodSeconds: {{ .periodSeconds | default 30 }}
+          timeoutSeconds: {{ .timeoutSeconds | default 10 }}
+        {{- else if .tcpSocket }}
         readinessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
@@ -129,9 +128,12 @@ spec:
           tcpSocket:
             port: {{ required "A valid .Values.readinessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
           timeoutSeconds: {{ .timeoutSeconds | default 1 }}
+        {{- else }}
+        {{ fail "错误的健康检查类型!" }}
         {{- end }}
-        {{- else if eq .Values.checkType "HTTP" }}
+        {{- end }}
         {{- with .Values.livenessProbe }}
+        {{- if .httpGet }}
         livenessProbe:
           httpGet:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
@@ -140,18 +142,19 @@ spec:
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
+        {{- else if .tcpSocket }}
+        livenessProbe:
+          failureThreshold: {{ .failureThreshold | default 3 }}
+          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
+          periodSeconds: {{ .periodSeconds | default 10 }}
+          successThreshold: {{ .successThreshold | default 1 }}
+          tcpSocket:
+            port: {{ required "A valid .Values.livenessProbe.tcpSocket.port entry required!" .tcpSocket.port  }}
+          timeoutSeconds: {{ .timeoutSeconds | default 1 }}
+        {{- else }}
+        {{ fail "错误的健康检查类型!" }}
         {{- end }}
-        {{- with .Values.readinessProbe }}
-        readinessProbe:
-          httpGet:
-            path: {{ .httpGet.path | default "/actuator/health" | quote }}
-            port: {{ .httpGet.port }}
-            scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
-          periodSeconds: {{ .periodSeconds | default 30 }}
-          timeoutSeconds: {{ .timeoutSeconds | default 10 }}
         {{- end }}
-        {{- end}}
         {{- with .Values.resources }}
         resources:
           {{- toYaml . | nindent 12 }}
