@@ -111,6 +111,9 @@ spec:
         {{- end}}
         {{- with .Values.readinessProbe }}
         {{- if .httpGet }}
+        {{- if not (kindIs "int" .httpGet.port) }}
+        {{ fail "httpGet.port is not a valid port" }}
+        {{- end }}
         readinessProbe:
           httpGet:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
@@ -120,6 +123,9 @@ spec:
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
         {{- else if .tcpSocket }}
+        {{- if not (kindIs "int" .tcpSocket.port) }}
+        {{ fail "tcpSocket.port is not a valid port" }}
+        {{- end }}
         readinessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
