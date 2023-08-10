@@ -135,7 +135,7 @@ spec:
         {{- with .Values.livenessProbe }}
         {{- if .httpGet }}
         {{- if not (typeIs "int" .httpGet.port) }}
-        {{ fail "httpGet.port is not a valid port" }}
+        {{ fail "httpGet.port is not a valid port" .httpGet.port }}
         {{- end }}
         livenessProbe:
           httpGet:
@@ -147,7 +147,7 @@ spec:
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
         {{- else if .tcpSocket }}
         {{- if not (typeIs "int" .tcpSocket.port) }}
-        {{ fail "tcpSocket.port is not a valid port" }}
+        {{ fail "tcpSocket.port is not a valid port" .httpGet.port }}
         {{- end }}
 
         livenessProbe:
