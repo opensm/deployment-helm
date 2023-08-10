@@ -134,6 +134,9 @@ spec:
         {{- end }}
         {{- with .Values.livenessProbe }}
         {{- if .httpGet }}
+        {{- if not (kindIs "int" .httpGet.port) }}
+        {{ fail "httpGet.port is not a valid port" }}
+        {{- end }}
         livenessProbe:
           httpGet:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
@@ -143,6 +146,10 @@ spec:
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
         {{- else if .tcpSocket }}
+        {{- if not (kindIs "int" .tcpSocket.port) }}
+        {{ fail "tcpSocket.port is not a valid port" }}
+        {{- end }}
+
         livenessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
