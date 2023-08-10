@@ -135,7 +135,7 @@ spec:
         {{- with .Values.livenessProbe }}
         {{- if .httpGet }}
         {{- if not (typeIs "int" .httpGet.port) }}
-        {{ fail "httpGet.port is not a valid port" .httpGet.port }}
+        {{ fail printf "httpGet.port is not a valid port %s " .httpGet.port  }}
         {{- end }}
         livenessProbe:
           httpGet:
