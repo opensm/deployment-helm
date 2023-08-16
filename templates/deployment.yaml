@@ -128,7 +128,7 @@ spec:
         {{- end }}
         readinessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
+          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 10 }}
           successThreshold: {{ .successThreshold | default 1 }}
           tcpSocket:
@@ -158,7 +158,7 @@ spec:
 
         livenessProbe:
           failureThreshold: {{ .failureThreshold | default 3 }}
-          initialDelaySeconds: {{ .initialDelaySeconds | default 15 }}
+          initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 10 }}
           successThreshold: {{ .successThreshold | default 1 }}
           tcpSocket:
