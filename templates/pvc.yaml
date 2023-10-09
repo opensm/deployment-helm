@@ -1,22 +1,41 @@
 {{- $fullName := include "deployment-chart.fullname" . -}}
-{{- with .Values.storagePvc }}
+{{- with .Values.storagePv }}
 {{- range $index, $topping := . }}
+{{- $pvName := printf "%s-pv%d" $fullName $index }}
 {{- $pvcName := printf "%s-pvc%d" $fullName $index }}
 {{- if not (regexMatch "^([+-]?[0-9.]+)([eEinumkKMGTP]*[-+]?[0-9]*)$" $topping.pvSize) }}
 {{- fail "输入的PVCsize格式异常，请检查" }}
 {{- end }}
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: {{ $pvName }}
+  labels:
+    pv: {{ $pvName }}
+spec:
+  capacity:
+    storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
+  nfs:
+    path: {{ required "A valid .Values.storagePv.pvPath entry required!" $topping.pvPath }}
+    server: {{ required "A valid .Values.storagePv.nfsServer entry required!" $topping.nfsServer }}
+  persistentVolumeReclaimPolicy: {{ required "A valid .Values.storagePv.pvPersistentVolumeReclaimPolicy entry required!" $topping.pvPersistentVolumeReclaimPolicy }}
+  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ $pvcName }}
   labels:
-    app.kubernetes.io/pvc: {{ $pvcName }}
+    pvc: {{ $pvcName }}
 spec:
-  accessModes:
-    - ReadWriteOnce
+  storageClassName: {{ required "A valid .Values.storagePv.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+  accessModes: {{ required "A valid .Values.storagePv.pvAccessModes entry required!" $topping.pvAccessModes }}
   resources:
     requests:
-      storage: {{ required "A valid .Values.storagePvc.pvSize entry required!" $topping.pvSize }}
-  storageClassName: {{ required "A valid .Values.storagePvc.pvstorageClassName entry required!" $topping.pvstorageClassName }}
+      storage: {{ required "A valid .Values.storagePv.pvSize entry required!" $topping.pvSize }}
+  selector:
+    matchLabels:
+      pv: {{ $pvName }}
 {{- end }}
 {{- end }}

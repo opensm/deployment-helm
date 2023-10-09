@@ -138,12 +138,19 @@ envFromSec:
 env:
 - name: JAVA_OPTS
   value: " -XX:MaxRAMPercentage=50.0 -XX:InitialRAMPercentage=50.0 -XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=256m -Xss512K -XX:MaxDirectMemorySize=320m"
-- name: SPRING_PROFILES_ACTIVE
-  value: dev
 
-storagePvc: []
+# 删除这部分支持
+# storagePvc: []
 #- pvAccessModes: ["ReadWriteOnce"]
 #  pvPersistentVolumeReclaimPolicy: "Retain"
 #  pvstorageClassName: "StorageClass"
 #  pvContainersPath: "/app/config"
 
+storagePv: []
+#- pvPath: ""
+#  nfsServer: ""
+#  pvSize: ""
+#  pvAccessModes: ["ReadWriteOnce"]
+#  pvPersistentVolumeReclaimPolicy: "Retain"
+#  pvstorageClassName: "StorageClass"
+#  pvContainersPath: "/app/data"
