@@ -188,7 +188,7 @@ spec:
         {{- end -}}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
-        {{- $volName := printf "%s-pvc%d" $fullName $index}}
+        {{- $volName := printf "%s-%d" $fullName $index}}
         - mountPath: {{ $topping.pvContainersPath }}
           name: {{ $volName }}
         {{- end }}
@@ -222,7 +222,7 @@ spec:
         - emptyDir: {}
           name: skywalking-agent
         {{- end }}
-        {{- with .Values.storagePvc }}
+        {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
         {{- $volName := printf "%s-%d" $fullName $index}}
         {{- $pvcName := printf "%s-pvc%d" $fullName $index}}
