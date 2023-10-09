@@ -188,7 +188,7 @@ spec:
         {{- end -}}
         {{- with .Values.storagePv }}
         {{- range $index, $topping := . }}
-        {{- $volName := printf "%s-%d" $fullName $index}}
+        {{- $volName := printf "%s-pvc%d" $fullName $index}}
         - mountPath: {{ $topping.pvContainersPath }}
           name: {{ $volName }}
         {{- end }}
