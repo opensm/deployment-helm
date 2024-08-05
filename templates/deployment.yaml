@@ -130,7 +130,7 @@ spec:
             port: {{ .httpGet.port }}
             scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
             {{ with .httpGet.httpHeaders }}
-            {{- toYaml . | nindent 14 | quote }}
+            {{- toYaml . | nindent 14 }}
             {{- end }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
