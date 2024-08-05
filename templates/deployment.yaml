@@ -129,6 +129,9 @@ spec:
             path: {{ .httpGet.path | default "/actuator/health" | quote }}
             port: {{ .httpGet.port }}
             scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
+            {{ with .httpHeaders }}
+            {{- toYaml . | nindent 14 }}
+            {{ - end }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
           periodSeconds: {{ .periodSeconds | default 30 }}
           timeoutSeconds: {{ .timeoutSeconds | default 10 }}
