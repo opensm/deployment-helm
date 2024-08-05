@@ -130,6 +130,7 @@ spec:
             port: {{ .httpGet.port }}
             scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
             {{- with .httpGet.httpHeaders }}
+            httpHeaders:
             {{- toYaml . | nindent 14 }}
             {{- end }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
@@ -162,6 +163,7 @@ spec:
             port: {{ .httpGet.port }}
             scheme: {{ .httpGet.scheme | default "HTTP" | quote }}
             {{- with .httpGet.httpHeaders }}
+            httpHeaders:
             {{- toYaml . | nindent 14 }}
             {{- end }}
           initialDelaySeconds: {{ .initialDelaySeconds | default 60 }}
